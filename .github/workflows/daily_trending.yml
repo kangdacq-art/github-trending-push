@@ -3,6 +3,7 @@ name: Daily GitHub Trending Push
 on:
   schedule:
     # 东九区（东京时间）早上 8:00 对应 UTC 23:00
+    # 如需北京时间早上 8:00，请改为 '0 0 * * *'
     - cron: '0 23 * * *'
   workflow_dispatch:
 
@@ -21,10 +22,12 @@ jobs:
       - name: Install dependencies
         run: pip install requests beautifulsoup4
 
-      - name: Fetch GitHub Trending and push to Feishu
+      - name: Fetch GitHub Trending and push
         env:
           TRENDING_LANGUAGE: ''
           TRENDING_SINCE: 'daily'
           TOP_N: '10'
           FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          WXPUSHER_APP_TOKEN: ${{ secrets.WXPUSHER_APP_TOKEN }}
+          WXPUSHER_UID: ${{ secrets.WXPUSHER_UID }}
         run: python trending_push.py
