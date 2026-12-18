@@ -1,0 +1,30 @@
+name: Daily GitHub Trending Push
+
+on:
+  schedule:
+    # 东九区（东京时间）早上 8:00 对应 UTC 23:00
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+
+jobs:
+  fetch-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Fetch GitHub Trending and push to Feishu
+        env:
+          TRENDING_LANGUAGE: ''
+          TRENDING_SINCE: 'daily'
+          TOP_N: '10'
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+        run: python trending_push.py
